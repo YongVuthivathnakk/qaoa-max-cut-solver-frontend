@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>QAOA Max-Cut Solver — quantum approximate optimization on graphs</span>
             <span className="flex items-center gap-3">
-              <span>COBYLA · Pure NumPy · FastAPI</span>
+              <span>COBYLA · Qiskit Aer · PennyLane · NumPy · FastAPI</span>
               <span className="opacity-40">|</span>
               <span>CADT Year 4 Quantum Computing Project</span>
             </span>

@@ -5,8 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SIMULATORS, type Simulator } from "@/lib/simulators";
 
 interface Props {
+  simulator: Simulator;
+  setSimulator: (v: Simulator) => void;
   p: number;
   setP: (v: number) => void;
   restarts: number;
@@ -21,6 +24,8 @@ interface Props {
 }
 
 export default function AlgorithmSettings({
+  simulator,
+  setSimulator,
   p,
   setP,
   restarts,
@@ -45,6 +50,33 @@ export default function AlgorithmSettings({
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <span id="simulator-label" className="text-sm leading-none font-medium">
+            Simulator
+          </span>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="simulator-label">
+            {SIMULATORS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={s.id === simulator}
+                onClick={() => setSimulator(s.id)}
+                className={`rounded-md border px-3 py-1 text-sm transition-colors ${
+                  s.id === simulator
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border hover:bg-muted"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {SIMULATORS.find((s) => s.id === simulator)?.note} With noise on, the noisy runs always use the built-in
+            density-matrix simulator.
+          </p>
+        </div>
+
         <div className="grid grid-cols-3 gap-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="param-p">QAOA layers (p)</Label>

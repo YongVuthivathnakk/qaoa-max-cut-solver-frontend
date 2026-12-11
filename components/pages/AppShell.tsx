@@ -10,6 +10,7 @@ import GraphCanvas from "../GraphCanvas";
 import AlgorithmSettings from "../AlgorithmSettings";
 import NoiseSettings, { NOISE_PRESETS } from "../NoiseSettings";
 import { REQUEST_KEY, RESULT_KEY } from "@/lib/session-keys";
+import { DEFAULT_SIMULATOR, type Simulator } from "@/lib/simulators";
 
 const ALGORITHMS = ["qaoa", "goemans_williamson"];
 const MAX_RESTARTS = 20;
@@ -76,6 +77,7 @@ export default function AppShell() {
   const router = useRouter();
   const [presetId, setPresetId] = useState(GRAPH_PRESETS[0].id);
   const [graph, dispatch] = useReducer(graphReducer, GRAPH_PRESETS[0].graph);
+  const [simulator, setSimulator] = useState<Simulator>(DEFAULT_SIMULATOR);
   const [p, setP] = useState(1);
   const [restarts, setRestarts] = useState(10);
   const [seed, setSeed] = useState(42);
@@ -113,8 +115,8 @@ export default function AppShell() {
         restarts,
         seed,
         algorithms: ALGORITHMS,
-        backend: "qiskit_aer", // same as the server's defaults
-        shots: 1024,
+        backend: simulator,
+        shots: 1024, // measurement shots; only Qiskit Aer uses them
         noise: noiseActive ? noise : null,
         mitigation: noiseActive ? mitigation : null,
         objective: noiseActive ? objective : null,
@@ -161,6 +163,8 @@ export default function AppShell() {
         <GraphCanvas graph={graph} dispatch={dispatch} partitions={null} />
 
         <AlgorithmSettings
+          simulator={simulator}
+          setSimulator={setSimulator}
           p={p}
           setP={setP}
           restarts={restarts}

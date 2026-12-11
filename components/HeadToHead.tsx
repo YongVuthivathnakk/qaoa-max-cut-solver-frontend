@@ -7,6 +7,7 @@ import { SERIES_COLORS } from "./NoiseLadderChart";
 import { GraphView } from "./GraphCanvas";
 import { graphLayout } from "@/lib/graph-presets";
 import { bitstringToPartitions } from "@/lib/graph-types";
+import { simulatorLabel } from "@/lib/simulators";
 
 function PartitionGraph({ graph, bitstring, caption }: { graph: GraphInfo; bitstring: string; caption: string }) {
   const layout = graphLayout(graph.nodes, graph.edges as [number, number][]);
@@ -96,7 +97,11 @@ export default function HeadToHead({ graph, qaoa, gw }: Props) {
           <div>
             <div className="flex items-baseline justify-between">
               <span className="font-semibold">
-                QAOA <span className="text-sm font-normal text-muted-foreground">p={qaoa?.p}</span>
+                QAOA{" "}
+                <span className="text-sm font-normal text-muted-foreground">
+                  p={qaoa?.p}
+                  {qaoa && ` · ${simulatorLabel(qaoa.backend)}`}
+                </span>
               </span>
               <Badge style={{ background: SERIES_COLORS.ideal }}>
                 {qaoa ? (qaoa.approximation_ratio * 100).toFixed(1) : "—"}%
