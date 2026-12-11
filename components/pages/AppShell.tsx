@@ -113,6 +113,8 @@ export default function AppShell() {
         restarts,
         seed,
         algorithms: ALGORITHMS,
+        backend: "qiskit_aer", // same as the server's defaults
+        shots: 1024,
         noise: noiseActive ? noise : null,
         mitigation: noiseActive ? mitigation : null,
         objective: noiseActive ? objective : null,

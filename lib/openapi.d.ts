@@ -284,6 +284,16 @@ export interface components {
             evaluations: number;
             /** Time Seconds */
             time_seconds: number;
+            /** Backend */
+            backend?: string | null;
+            /** Shots */
+            shots?: number | null;
+            /** Counts */
+            counts?: {
+                [key: string]: number;
+            } | null;
+            /** Circuit Qasm */
+            circuit_qasm?: string | null;
             noise?: components["schemas"]["NoiseResult"] | null;
         };
         /** SolveRequest */
@@ -320,6 +330,19 @@ export interface components {
              *     ]
              */
             algorithms: string[];
+            /**
+             * Backend
+             * @description Where the ideal QAOA circuit runs: Qiskit Aer or PennyLane quantum simulator, or the NumPy statevector
+             * @default qiskit_aer
+             * @enum {string}
+             */
+            backend: "qiskit_aer" | "pennylane" | "numpy";
+            /**
+             * Shots
+             * @description Measurement shots for the qiskit_aer backend
+             * @default 1024
+             */
+            shots: number;
             noise?: components["schemas"]["NoiseConfig"] | null;
             mitigation?: components["schemas"]["MitigationConfig"] | null;
             objective?: components["schemas"]["ObjectiveConfig"] | null;
