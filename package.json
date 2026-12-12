@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "prepare": "husky"
     "gen:api": "openapi-typescript ../qaoa-max-cut-solver-backend/docs/openapi.json -o lib/openapi.d.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "husky": "^9.1.7",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
