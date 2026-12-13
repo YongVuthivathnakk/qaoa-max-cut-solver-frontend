@@ -1,0 +1,1 @@
+// hardcoded k4, 4-cycle & paper node/edge definitions

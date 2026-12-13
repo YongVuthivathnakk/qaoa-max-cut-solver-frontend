@@ -1,0 +1,1 @@
+// QAOA Result, GWResult SolveResponse types

@@ -1,0 +1,1 @@
+// Component specific helper to find cut edges from bitstring
