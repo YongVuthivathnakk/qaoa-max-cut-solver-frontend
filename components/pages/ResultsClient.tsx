@@ -17,6 +17,7 @@ import SweepCard from "../SweepCard";
 import ResultSummary from "../ResultSummary";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import NoiseInfo from "../NoiseInfo";
+import Logo from "../Logo";
 import { REQUEST_KEY, RESULT_KEY } from "@/lib/session-keys";
 
 type Loaded = { result: SolveResponse; request: SolveRequest | null };
@@ -171,6 +172,9 @@ export default function ResultsClient() {
             <ChevronLeft /> Return
           </Button>
           <div className="flex-1 flex items-center gap-3 min-w-0">
+            <Link href="/" aria-label="QAOA Max-Cut Solver home" className="shrink-0">
+              <Logo size={28} />
+            </Link>
             <h1 className="text-lg font-bold truncate">Results</h1>
             <Badge variant="secondary" className="shrink-0">
               Max Cut = {graph.max_cut}

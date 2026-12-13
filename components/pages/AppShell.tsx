@@ -7,6 +7,7 @@ import type { NoiseConfig, MitigationConfig, ObjectiveConfig, SolveRequest } fro
 import type { GraphState, GraphAction, CanvasNode } from "@/lib/graph-types";
 import { GRAPH_PRESETS, randomGuessRatio } from "@/lib/graph-presets";
 import GraphCanvas from "../GraphCanvas";
+import Logo from "../Logo";
 import AlgorithmSettings from "../AlgorithmSettings";
 import NoiseSettings, { NOISE_PRESETS } from "../NoiseSettings";
 import { REQUEST_KEY, RESULT_KEY } from "@/lib/session-keys";
@@ -135,8 +136,15 @@ export default function AppShell() {
   return (
     <div className="bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-6 py-4">
-        <h1 className="text-xl font-bold text-foreground">QAOA Max-Cut Solver</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">QAOA vs Goemans-Williamson on Max-Cut, ideal and noisy</p>
+        <div className="flex items-center gap-3">
+          <Logo size={40} />
+          <div>
+            <h1 className="text-xl font-bold text-foreground">QAOA Max-Cut Solver</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              QAOA vs Goemans-Williamson on Max-Cut, ideal and noisy
+            </p>
+          </div>
+        </div>
       </header>
 
       <div className="max-w-5xl mx-auto px-4 py-6 flex flex-col gap-6">
