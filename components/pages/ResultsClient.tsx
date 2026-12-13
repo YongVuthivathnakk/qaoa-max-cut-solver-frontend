@@ -13,8 +13,9 @@ import PartitionHeatmap from "../PartitionHeatmap";
 import ProbabilityChart, { type ProbabilitySeries } from "../ProbabilityChart";
 import NoiseLadderChart, { SERIES_COLORS } from "../NoiseLadderChart";
 import ZneChart from "../ZneChart";
-import GateCountCard from "../GateCountCard";
 import SweepCard from "../SweepCard";
+import ResultSummary from "../ResultSummary";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import NoiseInfo from "../NoiseInfo";
 import { REQUEST_KEY, RESULT_KEY } from "@/lib/session-keys";
 
@@ -36,6 +37,30 @@ function Section({
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
+  );
+}
+
+function Group({
+  step,
+  title,
+  question,
+  children,
+}: {
+  step: number;
+  title: string;
+  question: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-4" aria-labelledby={`group-${step}`}>
+      <div className="border-b border-border pb-2">
+        <h2 id={`group-${step}`} className="text-base font-semibold">
+          <span className="text-muted-foreground">{step}.</span> {title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{question}</p>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -86,8 +111,8 @@ function ShotsSummary({ noise, maxCut, optimal }: { noise: NoiseResult; maxCut: 
       )}
       {noise.cvar && (
         <>
-          <dt className="text-muted-foreground">CVaR (α = {noise.cvar.alpha})</dt>
-          <dd className="text-right tabular-nums">{noise.cvar.value.toFixed(3)}</dd>
+          <dt className="text-muted-foreground">CVaR ratio (best {Math.round(noise.cvar.alpha * 100)}% of shots)</dt>
+          <dd className="text-right tabular-nums">{(noise.cvar.value / maxCut).toFixed(3)}</dd>
         </>
       )}
       <dt className="text-muted-foreground">Optimizer trained on</dt>
@@ -158,64 +183,81 @@ export default function ResultsClient() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col gap-6">
-        <HeadToHead graph={graph} qaoa={qaoa} gw={gw} />
+      <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col gap-10">
+        <ResultSummary graph={graph} qaoa={qaoa} gw={gw} />
+
+        <Group
+          step={1}
+          title="Answer quality"
+          question="How good are the cuts QAOA finds, and how do they compare with the classical benchmark?"
+        >
+          <HeadToHead graph={graph} qaoa={qaoa} gw={gw} />
+          {qaoa && (
+            <Section title="Which answers QAOA gives">
+              <Tabs defaultValue="probabilities">
+                <TabsList>
+                  <TabsTrigger value="probabilities">Probabilities</TabsTrigger>
+                  <TabsTrigger value="partitions">Partitions</TabsTrigger>
+                </TabsList>
+                <TabsContent value="probabilities" className="pt-2">
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    The most likely measurement outcomes. ★ marks an optimal cut: you want those bars to be the tallest.{" "}
+                    {qaoa.optimal_bitstrings.length} bitstrings give the max cut.
+                  </p>
+                  <ProbabilityChart series={probabilitySeries(qaoa)} optimal={qaoa.optimal_bitstrings} />
+                </TabsContent>
+                <TabsContent value="partitions" className="pt-2">
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    The same outcomes as node sides: each row is one cut, coloured by which side each node is on.
+                  </p>
+                  <PartitionHeatmap qaoa={qaoa} />
+                </TabsContent>
+              </Tabs>
+            </Section>
+          )}
+        </Group>
 
         {noise && (
-          <>
-            <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1 -mb-2">
-              Noise &amp; mitigation (toy model)
-            </h2>
+          <Group
+            step={2}
+            title="Effect of noise (toy model)"
+            question="How much does a noisy device lose, and how much does error mitigation win back? All values are cut ÷ max cut."
+          >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-              <Section title="Ideal vs noisy vs mitigated">
+              <Section title="Ideal → noisy → mitigated">
                 <NoiseLadderChart noise={noise} />
               </Section>
-              <Section title="Shots and answers">
+              <Section title="What a measurement gives you">
                 <ShotsSummary noise={noise} maxCut={graph.max_cut} optimal={optimal} />
               </Section>
             </div>
-          </>
-        )}
-
-        {qaoa && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <Section title="Measurement probabilities">
-              <ProbabilityChart series={probabilitySeries(qaoa)} optimal={qaoa.optimal_bitstrings} />
-              <p className="mt-3 text-xs text-muted-foreground">
-                Noise-free optimum: γ = [{qaoa.params.gamma.map((v) => v.toFixed(3)).join(", ")}], β = [
-                {qaoa.params.beta.map((v) => v.toFixed(3)).join(", ")}] · {qaoa.optimal_bitstrings.length} optimal
-                bitstrings
-              </p>
-            </Section>
-            <Section title="Partition heatmap">
-              <PartitionHeatmap qaoa={qaoa} />
-            </Section>
-          </div>
-        )}
-
-        {noise && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            {zneEntries.map(
-              (m) =>
-                m.zne && (
-                  <Section key={m.name} title={m.name === "zne" ? "ZNE extrapolation" : "Readout + ZNE extrapolation"}>
-                    <ZneChart zne={m.zne} idealCut={noise.ideal.expected_cut} />
-                  </Section>
-                ),
+            {zneEntries.length > 0 && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                {zneEntries.map(
+                  (m) =>
+                    m.zne && (
+                      <Section
+                        key={m.name}
+                        title={m.name === "zne" ? "ZNE extrapolation" : "Readout + ZNE extrapolation"}
+                      >
+                        <p className="mb-2 text-xs text-muted-foreground">
+                          The circuit is re-run with the noise amplified, then the trend is extended back to zero noise.
+                          The closer the square is to the dashed ideal line, the better ZNE worked.
+                        </p>
+                        <ZneChart zne={m.zne} idealCut={noise.ideal.expected_cut} maxCut={graph.max_cut} />
+                      </Section>
+                    ),
+                )}
+              </div>
             )}
-            <Section title="Gate counts">
-              <GateCountCard gates={noise.gate_counts} />
-            </Section>
-          </div>
+            {request?.noise && (
+              <Section title="Noise sweep">
+                <SweepCard request={request} />
+              </Section>
+            )}
+            <NoiseInfo />
+          </Group>
         )}
-
-        {noise && request?.noise && (
-          <Section title="Noise sweep">
-            <SweepCard request={request} />
-          </Section>
-        )}
-
-        {noise && <NoiseInfo />}
 
         {!qaoa && <p className="text-sm text-muted-foreground">QAOA was not part of this run.</p>}
       </div>

@@ -104,10 +104,10 @@ export default function HeadToHead({ graph, qaoa, gw }: Props) {
                 </span>
               </span>
               <Badge style={{ background: SERIES_COLORS.ideal }}>
-                {qaoa ? (qaoa.approximation_ratio * 100).toFixed(1) : "—"}%
+                {qaoa ? qaoa.approximation_ratio.toFixed(3) : "—"}
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground">expected cut ⟨C⟩ / max cut, noise-free</p>
+            <p className="text-xs text-muted-foreground">average cut ÷ max cut, noise-free</p>
             {qaoa && (
               <RatioBar
                 ratio={qaoa.approximation_ratio}
@@ -120,9 +120,9 @@ export default function HeadToHead({ graph, qaoa, gw }: Props) {
           <div>
             <div className="flex items-baseline justify-between">
               <span className="font-semibold">Goemans-Williamson</span>
-              <Badge variant="secondary">{gw ? (gw.ratio * 100).toFixed(1) : "—"}%</Badge>
+              <Badge variant="secondary">{gw ? gw.ratio.toFixed(3) : "—"}</Badge>
             </div>
-            <p className="text-xs text-muted-foreground">best of 50 random-hyperplane roundings / max cut</p>
+            <p className="text-xs text-muted-foreground">best of 50 random-hyperplane roundings ÷ max cut</p>
             {gw && (
               <RatioBar
                 ratio={gw.ratio}

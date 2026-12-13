@@ -9,7 +9,8 @@ function evalFit(zne: ZneDetail, s: number): number {
   return zne.method === "exponential" ? Math.exp(poly) : poly;
 }
 
-export default function ZneChart({ zne, idealCut }: { zne: ZneDetail; idealCut: number }) {
+/** Zero-noise extrapolation, drawn as approximation ratios (cut / max cut) like the rest of the noise section. */
+export default function ZneChart({ zne, idealCut, maxCut }: { zne: ZneDetail; idealCut: number; maxCut: number }) {
   if (zne.factors.length < 2) return null;
 
   const W = 420,
@@ -18,10 +19,13 @@ export default function ZneChart({ zne, idealCut }: { zne: ZneDetail; idealCut: 
   const cw = W - pad.left - pad.right;
   const ch = H - pad.top - pad.bottom;
 
+  const r = (cut: number) => (maxCut > 0 ? cut / maxCut : 0);
   const sMax = Math.max(...zne.factors);
-  const extrapolated = evalFit(zne, 0);
-  const curve = Array.from({ length: 61 }, (_, i) => (i / 60) * sMax).map((s) => [s, evalFit(zne, s)] as const);
-  const all = [...zne.values, extrapolated, idealCut, ...curve.map(([, v]) => v)];
+  const values = zne.values.map(r);
+  const extrapolated = r(evalFit(zne, 0));
+  const ideal = r(idealCut);
+  const curve = Array.from({ length: 61 }, (_, i) => (i / 60) * sMax).map((s) => [s, r(evalFit(zne, s))] as const);
+  const all = [...values, extrapolated, ideal, ...curve.map(([, v]) => v)];
   const lo = Math.min(...all),
     hi = Math.max(...all);
   const span = hi - lo || 1;
@@ -38,26 +42,19 @@ export default function ZneChart({ zne, idealCut }: { zne: ZneDetail; idealCut: 
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
         role="img"
-        aria-label="Zero-noise extrapolation: expected cut against noise scale factor"
+        aria-label="Zero-noise extrapolation: approximation ratio against noise scale factor"
       >
         <g transform={`translate(${pad.left},${pad.top})`}>
           <line x1={0} x2={cw} y1={ch} y2={ch} stroke="currentColor" strokeOpacity={0.3} />
           <line x1={0} x2={0} y1={0} y2={ch} stroke="currentColor" strokeOpacity={0.3} />
 
-          <line x1={0} x2={cw} y1={y(idealCut)} y2={y(idealCut)} stroke={SERIES_COLORS.ideal} strokeDasharray="5 4" />
+          <line x1={0} x2={cw} y1={y(ideal)} y2={y(ideal)} stroke={SERIES_COLORS.ideal} strokeDasharray="5 4" />
 
           <path d={path} fill="none" stroke={SERIES_COLORS.mitigated} strokeWidth={1.5} strokeDasharray="2 3" />
 
           {zne.factors.map((s, i) => (
             <g key={s}>
-              <circle
-                cx={x(s)}
-                cy={y(zne.values[i])}
-                r={4.5}
-                fill={SERIES_COLORS.noisy}
-                stroke="white"
-                strokeWidth={1}
-              />
+              <circle cx={x(s)} cy={y(values[i])} r={4.5} fill={SERIES_COLORS.noisy} stroke="white" strokeWidth={1} />
               <text x={x(s)} y={ch + 14} textAnchor="middle" fontSize={10} fill="currentColor" opacity={0.65}>
                 {s}×
               </text>
@@ -107,7 +104,7 @@ export default function ZneChart({ zne, idealCut }: { zne: ZneDetail; idealCut: 
           <svg width="12" height="12" aria-hidden>
             <circle cx="6" cy="6" r="4.5" fill={SERIES_COLORS.noisy} />
           </svg>
-          measured ⟨C⟩ at 1×, 3×, 5×
+          measured ratio at {zne.factors.map((s) => `${s}×`).join(", ")}
         </li>
         <li className="flex items-center gap-1.5">
           <svg width="22" height="12" aria-hidden>
@@ -133,14 +130,14 @@ export default function ZneChart({ zne, idealCut }: { zne: ZneDetail; idealCut: 
           <svg width="22" height="12" aria-hidden>
             <line x1="1" x2="21" y1="6" y2="6" stroke={SERIES_COLORS.ideal} strokeWidth="1.5" strokeDasharray="5 4" />
           </svg>
-          ideal ⟨C⟩
+          ideal ratio
         </li>
       </ul>
       <DataTable
         caption="ZNE points"
-        columns={["Scale factor", "⟨C⟩"]}
+        columns={["Scale factor", "Approximation ratio"]}
         rows={[
-          ...zne.factors.map((s, i) => [`${s}×`, zne.values[i].toFixed(4)]),
+          ...zne.factors.map((s, i) => [`${s}×`, values[i].toFixed(4)]),
           ["0 (extrapolated)", extrapolated.toFixed(4)],
         ]}
       />
