@@ -23,7 +23,8 @@ export type SweepRequest = components["schemas"]["NoiseSweepRequest"];
 export type SweepResponse = components["schemas"]["SweepResponse"];
 export type SweepPoint = components["schemas"]["SweepPoint"];
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// Backend base URL from .env.local (see .env.example); trailing slashes removed so paths join cleanly
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 /** Turns an error response into a readable message: FastAPI sends {detail: string} or {detail: [{msg}]} for 422. */
 async function apiError(res: Response): Promise<Error> {
